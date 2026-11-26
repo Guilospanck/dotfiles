@@ -103,3 +103,23 @@ Keep contexts small:
 # graphify
 - **graphify** (`~/.claude/skills/graphify/SKILL.md`) - any input to knowledge graph. Trigger: `/graphify`
 When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
+
+## Comparing builds (A/B, base vs head, before vs after)
+
+A comparison is worthless if both sides ran the same binary. This happened once: two
+worktrees shared a docker volume for cargo's `target`, cargo trusted file mtimes, and
+the "merged branch" runs silently executed the base commit's binary. The rules:
+
+- Whenever a run could pick up a stale or foreign build (shared build dir or volume,
+  switched branch or worktree, mtime-based tools like cargo), build that checkout
+  first, right before its run, and confirm the build compiled its code. Skip the
+  rebuild only when the build output is known to be this checkout's.
+- Every side of a comparison gets its own build output (own target/node_modules/venv
+  dir or volume). Never share build-output dirs or volumes between worktrees or
+  checkouts; name volumes per worktree.
+- Before reading any result, prove each run executed its own code: a `Compiling ...`
+  line for that checkout, panic/stack line numbers that match that checkout's file,
+  or a commit hash/marker printed by the build. No proof, no conclusion.
+- Do not run the two sides concurrently against anything shared (build dir, cache
+  that holds outputs, ports, temp dirs).
+- If the proof fails, say the earlier conclusion is void and rerun; do not reuse it.
