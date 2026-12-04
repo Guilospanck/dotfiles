@@ -252,5 +252,8 @@ alias rustprune='cd ~/repos && find . -name target -type d -prune -mtime +15 -ex
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$(brew --prefix curl)/bin:$PATH"
 
+# Tessera
+alias lclaude='tessera-local claude'
+
 # Machine-local config and secrets (not tracked)
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local
