@@ -47,7 +47,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/guilospanck/.local/share/caveman-blocks/bin/caveman-blocks hook --harness claude",
+            "command": "b=\"$HOME/.local/share/caveman-blocks/bin/caveman-blocks\"; [ -x \"$b\" ] || exit 0; exec \"$b\" hook --harness claude",
             "timeout": 5
           }
         ]
